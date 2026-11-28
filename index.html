@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Pickle Office · 동래파전 비서실</title>
+  <style>
+    :root {
+      --bg: #f5f6f8;
+      --card: #ffffff;
+      --ink: #171923;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --navy: #1f2937;
+      --green: #10b981;
+      --green-soft: #e7f8f2;
+      --blue-soft: #eef5ff;
+      --accent: #3b82f6;
+      --shadow: 0 4px 16px rgba(17, 24, 39, 0.05);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+      line-height: 1.45;
+    }
+
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 18px 16px 36px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo-box {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: #232b38;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 20px;
+      letter-spacing: -0.5px;
+      box-shadow: 0 4px 10px rgba(35, 43, 56, 0.18);
+    }
+    .brand-text h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+    }
+    .brand-text p {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      color: #059669;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.82); }
+    }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      background: #eceef2;
+      padding: 4px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+      gap: 4px;
+    }
+    .tab-btn {
+      border: 0;
+      background: transparent;
+      padding: 9px 4px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #4b5563;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .tab-btn.active {
+      background: #ffffff;
+      color: var(--ink);
+      font-weight: 700;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    /* Workspace Hero Card */
+    .hero-card {
+      background: var(--card);
+      border: 1px solid #ebedf0;
+      border-radius: 20px;
+      padding: 18px 18px 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+    .ws-pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #f3f4f6;
+      color: #374151;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .hero-card h2 {
+      margin: 0 0 6px;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+    }
+    .hero-card p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    /* Filter / Status Pills */
+    .pill-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      border: 1px solid #e2e5ea;
+      background: #ffffff;
+      color: #374151;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .pill.dark {
+      background: #1f2937;
+      border-color: #1f2937;
+      color: #ffffff;
+    }
+
+    /* Office Map Card */
+    .map-card {
+      background: var(--card);
+      border: 1px solid #ebedf0;
+      border-radius: 22px;
+      padding: 10px;
+      box-shadow: var(--shadow);
+    }
+    .map-wrap {
+      position: relative;
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #f4f4f6;
+    }
+    .map-wrap img {
+      display: block;
+      width: 100%;
+      height: auto;
+      user-select: none;
+    }
+
+    .pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(28, 34, 44, 0.88);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.16s ease, background 0.16s ease;
+    }
+    .pin:hover, .pin.selected {
+      background: #111827;
+      transform: translate(-50%, -54%) scale(1.05);
+      border-color: #60a5fa;
+    }
+    .pin-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+      flex-shrink: 0;
+    }
+    .motion-on .pin {
+      animation: floatPin 3.2s ease-in-out infinite;
+    }
+    .motion-on .pin:nth-child(2n) { animation-delay: 0.6s; }
+    .motion-on .pin:nth-child(3n) { animation-delay: 1.2s; }
+    @keyframes floatPin {
+      0%, 100% { transform: translate(-50%, -50%); }
+      50% { transform: translate(-50%, -56%); }
+    }
+
+    /* Detail Drawer / Inline Panel */
+    .detail-panel {
+      margin-top: 12px;
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      animation: fadeUp 0.18s ease;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .detail-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .detail-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin: 0;
+    }
+    .detail-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .close-btn {
+      border: 0;
+      background: #f3f4f6;
+      color: #4b5563;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Section Cards for other tabs */
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .list-card {
+      background: var(--card);
+      border: 1px solid #ebedf0;
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+    .list-card h3 {
+      margin: 0 0 10px;
+      font-size: 15.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .badge {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #f3f4f6;
+      color: #374151;
+    }
+    .badge.green { background: var(--green-soft); color: #059669; }
+    .badge.blue { background: var(--blue-soft); color: #2563eb; }
+    .badge.amber { background: #fef3c7; color: #b45309; }
+
+    .item-row {
+      padding: 10px 0;
+      border-top: 1px solid #f1f3f5;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .item-row:first-of-type { border-top: 0; padding-top: 2px; }
+    .item-row:last-of-type { padding-bottom: 2px; }
+    .item-main { font-size: 14px; font-weight: 700; color: var(--ink); }
+    .item-desc { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+    .item-tag {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #4b5563;
+      background: #f3f4f6;
+      padding: 4px 8px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    /* Progress bar */
+    .bar-bg {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #eef0f3;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: #1f2937;
+    }
+
+    /* Memo input */
+    .memo-form {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .memo-input {
+      flex: 1;
+      border: 1px solid #d1d5db;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+      font-family: inherit;
+    }
+    .memo-input:focus { border-color: #1f2937; }
+    .memo-add {
+      border: 0;
+      background: #1f2937;
+      color: #fff;
+      border-radius: 12px;
+      padding: 0 16px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .memo-del {
+      border: 0;
+      background: transparent;
+      color: #9ca3af;
+      font-size: 13px;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+    .memo-del:hover { color: #ef4444; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <div class="logo-box">P.</div>
+        <div class="brand-text">
+          <h1>Pickle Office</h1>
+          <p>동래파전 본부 · 4개 파트 가동 중</p>
+        </div>
+      </div>
+      <div class="live-badge">
+        <span class="live-dot"></span> LIVE
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="office">오피스</button>
+      <button class="tab-btn" data-tab="meeting">회의실</button>
+      <button class="tab-btn" data-tab="work">작업실</button>
+      <button class="tab-btn" data-tab="status">현황</button>
+      <button class="tab-btn" data-tab="memo">메모</button>
+    </nav>
+
+    <!-- 1. 오피스 탭 -->
+    <section id="tab-office" class="panel active">
+      <div class="hero-card">
+        <span class="ws-pill">Workspace</span>
+        <h2>대현님, 4개 파트가 대기 중이에요</h2>
+        <p>공간이나 담당자를 탭하면 최근 진행 현황을 바로 볼 수 있어요.</p>
+      </div>
+
+      <div class="pill-row">
+        <button id="motionToggle" class="pill dark">모션 ON</button>
+        <button class="pill" onclick="switchTab('status')">가동 4파트</button>
+        <button class="pill" onclick="selectZone('command')">Lv.3 동래파전</button>
+      </div>
+
+      <div class="map-card">
+        <div id="mapWrap" class="map-wrap motion-on">
+          <img src="./pickle_office_bg.png" alt="동래파전 비서실 오피스 맵" />
+
+          <button class="pin" style="left: 22%; top: 43%;" data-zone="meeting" onclick="selectZone('meeting')">
+            <span class="pin-dot"></span> 대회의실
+          </button>
+          <button class="pin" style="left: 60%; top: 36%;" data-zone="command" onclick="selectZone('command')">
+            <span class="pin-dot"></span> 지휘실
+          </button>
+          <button class="pin" style="left: 34%; top: 61%;" data-zone="hospital" onclick="selectZone('hospital')">
+            <span class="pin-dot"></span> 미래관·도쿄
+          </button>
+          <button class="pin" style="left: 52%; top: 56%;" data-zone="ticketing" onclick="selectZone('ticketing')">
+            <span class="pin-dot"></span> 예매·감시
+          </button>
+          <button class="pin" style="left: 71%; top: 51%;" data-zone="life" onclick="selectZone('life')">
+            <span class="pin-dot"></span> 생활·맛집
+          </button>
+          <button class="pin" style="left: 72%; top: 82%;" data-zone="lounge" onclick="selectZone('lounge')">
+            <span class="pin-dot"></span> 라운지
+          </button>
+        </div>
+      </div>
+
+      <div id="zoneDetail" class="detail-panel" style="display:none;"></div>
+    </section>
+
+    <!-- 2. 회의실 탭 -->
+    <section id="tab-meeting" class="panel">
+      <div class="list-card">
+        <h3>🏥 병원·학회·면담 일정 <span class="badge blue">12월 주요</span></h3>
+        <div class="item-row">
+          <div>
+            <div class="item-main">12/01(화) 16:00 지원자 A 면담</div>
+            <div class="item-desc">중환자실 전담의 지원자 (순환기내과)</div>
+          </div>
+          <span class="item-tag">면담</span>
+        </div>
+        <div class="item-row">
+          <div>
+            <div class="item-main">12/02(수) 17:00 지원자 B 교수 면담</div>
+            <div class="item-desc">내과계중환실 전담 지원자 (원내)</div>
+          </div>
+          <span class="item-tag">면담</span>
+        </div>
+        <div class="item-row">
+          <div>
+            <div class="item-main">12/05(토) 13:20 소화기암연구학회 부울경 세미나</div>
+            <div class="item-desc">아스티호텔 22층 · 사전등록 마감 11/29 (같은 날 신년회 겹침)</div>
+          </div>
+          <span class="item-tag">학회</span>
+        </div>
+        <div class="item-row">
+          <div>
+            <div class="item-main">12/07(월) 14:00 제5차 신포괄협의체 회의</div>
+            <div class="item-desc">서울 국제전자센터 23층 · 당일 18시 송년회 충돌 정리 대기</div>
+          </div>
+          <span class="item-tag">출장</span>
+        </div>
+        <div class="item-row">
+          <div>
+            <div class="item-main">12/09(수) 19:30 창원특례시의사회 송년음악회</div>
+            <div class="item-desc">성산아트홀 대극장 (참석 시 12/02까지 신청)</div>
+          </div>
+          <span class="item-tag">행사</span>
+        </div>
+      </div>
+
+      <div class="list-card">
+        <h3>🇯🇵 2027-01 도쿄 미래관 사전답사 <span class="badge amber">조율 중</span></h3>
+        <div class="item-row">
+          <div>
+            <div class="item-main">2027-01-21(목) ~ 01-23(토) · 7명</div>
+            <div class="item-desc">대현님·오주현 원장님(KE2129/KE2130 비즈니스) 외 5명 · 캘린더 통합 완료</div>
+          </div>
+          <span class="item-tag">답사</span>
+        </div>
+        <div class="item-row">
+          <div>
+            <div class="item-main">만찬·숙소·답사 권역 확정 대기</div>
+            <div class="item-desc">15선 만찬 후보 PDF 전달 완료 · 설계사 합류 인원 확인 필요</div>
+          </div>
+          <span class="item-tag">대기</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 작업실 탭 -->
+    <section id="tab-work" class="panel">
+      <div class="list-card">
+        <h3>⚙️ 상시 가동 중인 자동화 <span class="badge green">4건 가동</span></h3>
+        <div class="item-row">
+          <div>
+            <div class="item-main">🎤 악뮤 부산 콘서트 취소표 감시</div>
+            <div class="item-desc">10분 주기 · R석 11구역 2연석 확정 유지, 3연석/더 좋은 2연석만 감시</div>
+          </div>
+          <span class="item-tag">10분</span>
+        </div>
+        <div class="item-row">
+          <div>
+            <div class="item-main">💬 셋톡 채팅방 새 글 확인</div>
+            <div class="item-desc">10분 주기 · 클로드·제미나이·챗GPT 방 동향 모니터링</div>
+          </div>
+          <span class="item-tag">10분</span>
+        </div>
+        <div class="item-row">
+          <div>
+            <div class="item-main">☕ 스타벅스 e-프리퀀시 오픈 알림</div>
+            <div class="item-desc">매일 06:55 · 목표 캔버스 토트백 2개 (병원·거제동 인근)</div>
+          </div>
+          <span class="item-tag">매일</span>
+        </div>
+        <div class="item-row">
+          <div>
+            <div class="item-main">☀️ 아침 스캔 & 하트비트</div>
+            <div class="item-desc">매일 07:22 브리핑 · 6시간 간격 Gmail·다음메일·캘린더 점검</div>
+          </div>
+          <span class="item-tag">상시</span>
+        </div>
+      </div>
+
+      <div class="list-card">
+        <h3>✅ 최근 완료된 업무 <span class="badge">최근 48시간</span></h3>
+        <div class="item-row">
+          <div>
+            <div class="item-main">📍 부전시장 경북식당 지도 저장</div>
+            <div class="item-desc">네이버 '내 장소'(96곳) & 구글 '별표 표시된 장소' 양쪽 저장 완료</div>
+          </div>
+          <span class="item-tag">11/28</span>
+        </div>
+        <div class="item-row">
+          <div>
+            <div class="item-main">🥚 쿠팡 구운란 30구 주문 & 카드 정리</div>
+            <div class="item-desc">REX카드(29*) 16,980원 결제 · 만료된 SK카드(509*) 삭제 완료</div>
+          </div>
+          <span class="item-tag">11/27</span>
+        </div>
+        <div class="item-row">
+          <div>
+            <div class="item-main">💳 삼성카드 사이트 로그인 연결</div>
+            <div class="item-desc">볼트 저장 및 로그인 세션 확인 완료</div>
+          </div>
+          <span class="item-tag">11/27</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 현황 탭 -->
+    <section id="tab-status" class="panel">
+      <div class="list-card">
+        <h3>📊 파트별 가동 현황 <span class="badge green">정상</span></h3>
+        <div class="item-row" style="display:block;">
+          <div style="display:flex;justify-content:space-between;font-size:13.5px;font-weight:700;">
+            <span>지휘실 · 동래파전 본부</span><span>100%</span>
+          </div>
+          <div class="bar-bg"><div class="bar-fill" style="width:100%;"></div></div>
+        </div>
+        <div class="item-row" style="display:block;">
+          <div style="display:flex;justify-content:space-between;font-size:13.5px;font-weight:700;">
+            <span>예매·감시 파트</span><span>가동 중 (10m)</span>
+          </div>
+          <div class="bar-bg"><div class="bar-fill" style="width:92%;background:#10b981;"></div></div>
+        </div>
+        <div class="item-row" style="display:block;">
+          <div style="display:flex;justify-content:space-between;font-size:13.5px;font-weight:700;">
+            <span>미래관·도쿄 출장 파트</span><span>회신 대기</span>
+          </div>
+          <div class="bar-bg"><div class="bar-fill" style="width:68%;background:#3b82f6;"></div></div>
+        </div>
+        <div class="item-row" style="display:block;">
+          <div style="display:flex;justify-content:space-between;font-size:13.5px;font-weight:700;">
+            <span>생활·식사·맛집 파트</span><span>대기 중</span>
+          </div>
+          <div class="bar-bg"><div class="bar-fill" style="width:85%;background:#f59e0b;"></div></div>
+        </div>
+      </div>
+
+      <div class="list-card">
+        <h3>⏳ 대현님 확인·결정을 기다리는 일 <span class="badge amber">4건</span></h3>
+        <div class="item-row">
+          <div>
+            <div class="item-main">12/05(토) 7인 신년회 2차 '광안리 이타쇼'</div>
+            <div class="item-desc">광안대교뷰 8인룸 19:30 예약 진행 여부 · 1차/숙소 확정</div>
+          </div>
+          <span class="item-tag">예약</span>
+        </div>
+        <div class="item-row">
+          <div>
+            <div class="item-main">2027-01-15(금) 김선욱 창원 리사이틀</div>
+            <div class="item-desc">조기예매 25% 가능 · '휴가(예정)/하이원' 일정과 겹침</div>
+          </div>
+          <span class="item-tag">공연</span>
+        </div>
+        <div class="item-row">
+          <div>
+            <div class="item-main">최정훈 님 '전담간호사 직급 개선(안)' PPTX</div>
+            <div class="item-desc">14.7MB 자료 핵심 요약해 드릴지 여부</div>
+          </div>
+          <span class="item-tag">자료</span>
+        </div>
+        <div class="item-row">
+          <div>
+            <div class="item-main">이현수·공성민 교수님 12월 저녁 피클 조율</div>
+            <div class="item-desc">이현수 원장님 연결 완료 · 공성민 교수님 조율 방식 선택 대기</div>
+          </div>
+          <span class="item-tag">모임</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. 메모 탭 -->
+    <section id="tab-memo" class="panel">
+      <div class="list-card">
+        <h3>📝 빠른 개인 메모 <span class="badge">브라우저 저장</span></h3>
+        <div class="memo-form">
+          <input id="memoInput" class="memo-input" type="text" placeholder="챙길 일이나 메모를 적어두세요..." />
+          <button id="memoAddBtn" class="memo-add">추가</button>
+        </div>
+        <div id="memoList"></div>
+      </div>
+
+      <div class="list-card">
+        <h3>📌 비서실 운영 원칙</h3>
+        <div class="item-row">
+          <div>
+            <div class="item-main">메일 점검 범위</div>
+            <div class="item-desc">Gmail · 다음 메일 함께 확인</div>
+          </div>
+        </div>
+        <div class="item-row">
+          <div>
+            <div class="item-main">캘린더·지도 보관 규칙</div>
+            <div class="item-desc">취소 일정은 삭제 대신 '-> 취소' 표기 · 지도 저장 목록 임의 삭제 금지</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const ZONES = {
+      command: {
+        title: "🎯 지휘실 · 동래파전 본부",
+        sub: "Lv.3 동래파전 · 오늘 일정 및 전체 총괄",
+        items: [
+          { main: "오늘(11/28) 하윤 동래영재교육원 부모상담", desc: "연산초등학교 · 09:00 완료 후 거제동 귀가" },
+          { main: "아침 브리핑 · 하트비트 가동 중", desc: "매일 07:22 스캔 · 6시간 간격 메일/캘린더 확인" },
+          { main: "연결 소스", desc: "Google 캘린더 · Gmail · 삼성카드 · 쿠팡 · 예스24 · 네이버/구글 지도" }
+        ]
+      },
+      meeting: {
+        title: "🏛️ 대회의실 · 병원 및 학회 일정",
+        sub: "삼성창원병원 기획실 · 채용 면담 · 학회",
+        items: [
+          { main: "12/01(화) 16:00 · 12/02(수) 17:00 지원자 면담", desc: "중환자실·내과계중환실 전담 지원자 2명" },
+          { main: "12/05(토) 13:20 소화기암연구학회 부울경 세미나", desc: "사전등록 11/29 마감 · 아스티호텔" },
+          { main: "12/07(월) 14:00 제5차 신포괄협의체 회의", desc: "서울 국제전자센터 23층" }
+        ]
+      },
+      hospital: {
+        title: "🐰 미래관 · 도쿄 사전답사 파트",
+        sub: "2027-01-21 ~ 01-23 도쿄 출장 · 병원 자료",
+        items: [
+          { main: "도쿄 출장 항공편 캘린더 통합 완료", desc: "7명 · 대현님/오주현 원장님 KE2129·KE2130" },
+          { main: "만찬 15선 PDF 전달 완료", desc: "만찬·숙소·답사 권역 확정 대기" },
+          { main: "전담간호사 직급 개선(안) PPTX", desc: "요약 필요 시 바로 정리 가능" }
+        ]
+      },
+      ticketing: {
+        title: "🐻 예매 · 취소표 감시 파트",
+        sub: "예스24 10분 감시 · 공연 · 스타벅스 알림",
+        items: [
+          { main: "악뮤 12/19(토) 부산 콘서트", desc: "R석 11구역 09열 2연석 확정 · 3연석/좋은 2연석 감시 중" },
+          { main: "김선욱 2027-01-15 창원 리사이틀", desc: "조기예매 25% 가능 · 하이원 휴가와 일정 겹침" },
+          { main: "스타벅스 겨울 e-프리퀀시", desc: "매일 06:55 알림 · 캔버스 토트백 2개 목표" }
+        ]
+      },
+      life: {
+        title: "🐱 생활 · 맛집 · 주문 파트",
+        sub: "쿠팡 주문 · 지도 저장 · 12월 모임",
+        items: [
+          { main: "부전시장 경북식당 지도 저장 완료", desc: "네이버 '내 장소'(96곳) · 구글 별표 목록 반영" },
+          { main: "쿠팡 구운란 30구 주문 완료", desc: "16,980원(REX카드) · 만료 SK카드 삭제 완료" },
+          { main: "12/05(토) 7인 신년회 2차 '광안리 이타쇼'", desc: "8인룸 19:30 예약 확정 대기" }
+        ]
+      },
+      lounge: {
+        title: "☕ 라운지 · 가족 · 음악 · 취향",
+        sub: "드라이브 플리 · 가족 일정 · 겨울 여행",
+        items: [
+          { main: "유튜브 뮤직 드라이브 플리 39곡", desc: "비아이돌 · 80~2000년대 팝/시티팝 큐레이션" },
+          { main: "12/01(화) 18:00 서면 래래옥 (2인)", desc: "예약 확정 · 전용 주차 미지원" },
+          { main: "겨울방학 홍콩 · 하이원 여행", desc: "1~2월 일정 확정 대기" }
+        ]
+      }
+    };
+
+    const tabBtns = document.querySelectorAll(".tab-btn");
+    const panels = document.querySelectorAll(".panel");
+
+    function switchTab(name) {
+      tabBtns.forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+      panels.forEach(p => p.classList.toggle("active", p.id === "tab-" + name));
+    }
+    tabBtns.forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
+
+    const motionBtn = document.getElementById("motionToggle");
+    const mapWrap = document.getElementById("mapWrap");
+    let motionOn = true;
+    motionBtn.addEventListener("click", () => {
+      motionOn = !motionOn;
+      mapWrap.classList.toggle("motion-on", motionOn);
+      motionBtn.textContent = motionOn ? "모션 ON" : "모션 OFF";
+      motionBtn.classList.toggle("dark", motionOn);
+    });
+
+    function selectZone(key) {
+      switchTab("office");
+      const data = ZONES[key];
+      if (!data) return;
+      document.querySelectorAll(".pin").forEach(p => p.classList.toggle("selected", p.dataset.zone === key));
+      const box = document.getElementById("zoneDetail");
+      box.style.display = "block";
+      box.innerHTML = `
+        <div class="detail-head">
+          <div>
+            <h3 class="detail-title">${data.title}</h3>
+            <div class="detail-sub">${data.sub}</div>
+          </div>
+          <button class="close-btn" onclick="closeZone()">닫기</button>
+        </div>
+        ${data.items.map(it => `
+          <div class="item-row">
+            <div>
+              <div class="item-main">${it.main}</div>
+              <div class="item-desc">${it.desc}</div>
+            </div>
+          </div>
+        `).join("")}
+      `;
+      box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function closeZone() {
+      document.getElementById("zoneDetail").style.display = "none";
+      document.querySelectorAll(".pin").forEach(p => p.classList.remove("selected"));
+    }
+
+    // LocalStorage Memos
+    const DEFAULT_MEMOS = [
+      "12/05 광안리 이타쇼 19:30 예약 확정하기",
+      "11/29 마감: 소화기암연구학회 세미나 참석 여부 결정",
+      "도쿄 출장 만찬·숙소·설계사 합류 인원 정하기"
+    ];
+    let memos = JSON.parse(localStorage.getItem("pickle_office_memos") || "null") || DEFAULT_MEMOS;
+
+    function renderMemos() {
+      const list = document.getElementById("memoList");
+      if (!memos.length) {
+        list.innerHTML = `<div class="item-desc" style="padding:8px 0;">등록된 메모가 없습니다.</div>`;
+        return;
+      }
+      list.innerHTML = memos.map((m, idx) => `
+        <div class="item-row">
+          <div class="item-main" style="font-weight:600;">• ${m.replace(/</g, "&lt;")}</div>
+          <button class="memo-del" onclick="deleteMemo(${idx})">삭제</button>
+        </div>
+      `).join("");
+    }
+    function addMemo() {
+      const input = document.getElementById("memoInput");
+      const val = input.value.trim();
+      if (!val) return;
+      memos.unshift(val);
+      localStorage.setItem("pickle_office_memos", JSON.stringify(memos));
+      input.value = "";
+      renderMemos();
+    }
+    function deleteMemo(idx) {
+      memos.splice(idx, 1);
+      localStorage.setItem("pickle_office_memos", JSON.stringify(memos));
+      renderMemos();
+    }
+    document.getElementById("memoAddBtn").addEventListener("click", addMemo);
+    document.getElementById("memoInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") addMemo();
+    });
+    renderMemos();
+  </script>
+</body>
+</html>
